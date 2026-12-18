@@ -1,1 +1,373 @@
+import pandas as pd
+from psychopy.gui import DlgFromDict
+from psychopy.visual import Window, TextStim, ImageStim, Rect, TextBox
+from psychopy.core import Clock, quit, wait
+from psychopy.event import Mouse
+from psychopy.hardware.keyboard import Keyboard
+from psychopy import event
+from psychopy import core, data, visual
+import random
 
+
+exp_info = {'participant_nr': '', 'age': ''}
+dlg = DlgFromDict(exp_info)
+
+
+if not dlg.OK:
+    quit()
+
+
+win = Window(size=(1200, 800), fullscr=False, monitor='samsung')
+
+
+mouse = Mouse(visible=False)
+
+clock = Clock()
+
+
+kb = Keyboard()
+kb.clearEvents()
+
+
+# welcome screen
+welcome_txt_stim = TextStim(win, text="Welcome to this experiment!", color=(1, 0, -1), font='Calibri')
+welcome_txt_stim.draw()
+win.flip()
+wait(3)
+
+# instructions
+instruct_txt = """ 
+In this experiment, you will make choices between monetary amounts.
+
+On each trial you will choose between whether you prefer an immediate amount
+or an amount available after a delay.
+    
+One trial will be randomly selected and you will receive the amount you chose on that 
+trial. If you selected a delayed amount, the money will be paid to you after the respective delay.
+
+You can click the offer you prefer.  
+
+You will then be shown a series of images in between choices, and asked to make selections again. 
+
+(Press ‘enter’ to start the experiment!)
+ """
+     
+# showing instructions text
+instruct_txt = TextStim(win, instruct_txt, alignText='left', height=0.065)
+instruct_txt.draw()
+win.flip()
+
+kb = Keyboard()
+while True:
+    keys = kb.getKeys()
+    if 'return' in keys:
+        for key in keys:
+            print(f"The {key.name} key was pressed within {key.rt:.3f} seconds for a total of {key.duration:.3f} seconds.")
+        break  
+
+#showing practice round text
+practice_txt = TextStim(win, text="Here is a practice round of what you will complete for the task", alignText='center', height=.085)
+practice_txt.draw()
+win.flip()
+wait(3)
+
+rec1 = Rect(win=win, size=0.4, fillColor=[0, 1, 0], lineColor=[1, 0, 0], pos=(-0.5, 0)) 
+rec2 = Rect(win=win, size=0.4, fillColor=[0, 1, 0], lineColor=[1, 0, 0], pos=(0.5, 0)) 
+rec_select1 = Rect(win=win, size=0.6, fillColor=None, lineColor=[1, 0, 0], lineWidth=10, pos=(-0.5, 0)) 
+rec_select2 = Rect(win=win, size=0.6, fillColor=None, lineColor=[1, 0, 0], lineWidth=10, pos=(0.5, 0)) 
+
+prac_txt1 = TextStim(win, text="20 today", pos=(-0.5,0), height=.065)
+prac_txt2 = TextStim(win, text="100 in 15 days", pos=(0.5, 0), height = .065)
+
+rec1.draw()
+rec2.draw()
+prac_txt1.draw()
+prac_txt2.draw()
+win.flip()
+
+win.mouseVisible = True
+clicked = False
+
+while not clicked:
+    rec1.draw()
+    rec2.draw()
+    prac_txt1.draw()
+    prac_txt2.draw()
+    win.flip()
+    if mouse.isPressedIn(rec1):
+        rec1.draw()
+        rec2.draw()
+        prac_txt1.draw()
+        prac_txt2.draw()
+        rec_select1.draw()
+        win.flip()
+        wait(0.5)
+        clicked = True
+    elif mouse.isPressedIn(rec2): 
+        rec1.draw()
+        rec2.draw()
+        prac_txt1.draw()
+        prac_txt2.draw()
+        rec_select2.draw()
+        win.flip()
+        wait(0.5)
+        clicked = True
+win.mouseVisible = False
+
+if 'q' in keys: 
+    core.quit()
+
+offers = ['OffersA.csv', 'OffersB.csv']
+random.shuffle(offers)
+
+# Block 1 (no images)
+offer_trial = pd.read_csv(offers[0])
+offer_trial = offer_trial.sample(frac=1)
+offer_trial['participant_nr'] = exp_info['participant_nr']
+offer_trial['age'] = exp_info['age']
+offer_trial['block'] = 0  # making this the identifier for no images
+offer_trial['cue_image'] = ""
+offer_trial['rt'] = ""
+offer_trial['resp'] = ""
+offer_trial['rt'] = offer_trial['rt'].astype(object)
+offer_trial['resp'] = offer_trial['resp'].astype(object)
+
+# fixation target
+fix_target = TextStim(win, '+')
+trial_clock = Clock()
+
+
+clock.reset()
+
+# initial fixation
+fix_target.draw()
+win.flip()
+wait(1)
+
+rec1 = Rect(win=win, size=0.4, fillColor=[0, 1, 0], lineColor=[1, 0, 0], pos=(-0.5, 0)) 
+rec2 = Rect(win=win, size=0.4, fillColor=[0, 1, 0], lineColor=[1, 0, 0], pos=(0.5, 0)) 
+rec_select1 = Rect(win=win, size=0.6, fillColor=None, lineColor=[1, 0, 0], lineWidth=10, pos=(-0.5, 0)) 
+rec_select2 = Rect(win=win, size=0.6, fillColor=None, lineColor=[1, 0, 0], lineWidth=10, pos=(0.5, 0)) 
+
+
+# Block 1 choices
+for idx, row in offer_trial.iterrows():
+
+    im_off = str(row['immediate_amount']) + " today"
+    del_off = str(row['delayed_amount']) + " in " + str(row['delay']) + " days"
+
+    n = random.randint(0, 1)
+    if n < 0.5:
+        stim_txt1 = TextStim(win, im_off, pos=(0.5, 0.0))
+        stim_txt2 = TextStim(win, del_off, pos=(-0.5, 0.0))
+    else:
+        stim_txt1 = TextStim(win, im_off, pos=(-0.5, 0.0))
+        stim_txt2 = TextStim(win, del_off, pos=(0.5, 0.0))
+
+    
+    offer_trial.loc[idx, 'onset'] = -1
+    
+    
+    trial_clock.reset()
+    x = 0
+    click = 0
+    while trial_clock.getTime() < 4: 
+        if click == 0:
+            win.mouseVisible = True
+            
+        
+        rec1.draw()
+        rec2.draw()
+        stim_txt1.draw()
+        stim_txt2.draw()
+        win.flip()
+
+        if mouse.isPressedIn(rec1):
+            if x == 0:
+                rt = trial_clock.getTime()
+            x = 1
+            if n < 0.5 and click == 0:
+                resp = "delayed"
+                click = 1
+            elif click == 0:
+                resp = "immediate"
+                click = 1
+            win.mouseVisible = False
+            rec1.draw()
+            rec2.draw()
+            stim_txt1.draw()
+            stim_txt2.draw()
+            rec_select1.draw()
+            win.flip()
+            
+        if mouse.isPressedIn(rec2):
+            if x == 0:
+                rt = trial_clock.getTime()
+            x = 1
+            if n < 0.5 and click == 0:
+                resp = "immediate"
+                click = 1
+            elif click == 0:
+                resp = "delayed"
+                click = 1
+            # hiding mouse
+            win.mouseVisible = False
+            rec1.draw()
+            rec2.draw()
+            stim_txt1.draw()
+            stim_txt2.draw()
+            rec_select2.draw()
+            win.flip()
+    else:
+        mouse.visible = False
+        fix_target.draw()
+        win.flip()
+        wait(1)
+        
+    if offer_trial.loc[idx, 'onset'] == -1:
+        offer_trial.loc[idx, 'onset'] = clock.getTime()
+        
+
+    resp_kb = kb.getKeys()
+    if resp_kb:
+        if 'esc' in resp_kb:
+            quit()
+
+    if x == 0:
+        resp = "miss"
+        rt = "miss"
+        
+    print(resp)
+    offer_trial.loc[idx, 'rt'] = rt
+    offer_trial.loc[idx, 'resp'] = resp
+
+offer_trial.to_csv(f"sub-{exp_info['participant_nr']}_results.csv", index=False)
+
+
+# Block 2 with images
+trials = data.TrialHandler(
+    trialList=data.importConditions('/Users/katev/OneDrive/Documents/stimuli.csv.xlsx'), nReps=1
+)
+image_stim = ImageStim(win)
+
+# Block 2 offers
+offer_trial_2 = pd.read_csv(offers[1])
+offer_trial_2 = offer_trial_2.sample(frac=1)
+offer_trial_2['participant_nr'] = exp_info['participant_nr']
+offer_trial_2['age'] = exp_info['age']
+offer_trial_2['block'] = 1  # setting apart from first block
+offer_trial_2['cue_image'] = ""
+offer_trial_2['rt'] = ''
+offer_trial_2['resp'] = ''
+offer_trial_2['rt'] = offer_trial_2['rt'].astype(object)
+offer_trial_2['resp'] = offer_trial_2['resp'].astype(object)
+print(offer_trial_2)
+# pair image with the trials
+for (idx, row), img_row in zip(offer_trial_2.iterrows(), trials):
+
+    # saving file name
+    image_stim.image = img_row['image']
+    offer_trial_2.loc[idx, 'cue_image'] = img_row['image']
+    image_stim.draw()
+    win.flip()
+    core.wait(4)
+
+    
+    im_off = str(row['immediate_amount']) + ' today'
+    del_off = str(row['delayed_amount']) + ' in ' + str(row['delay']) + ' days'
+
+    n = random.randint(0, 1)
+    if n < 0.5:
+        stim_txt1 = TextStim(win, im_off, pos=(0.5, 0.0))
+        stim_txt2 = TextStim(win, del_off, pos=(-0.5, 0.0))
+    else:
+        stim_txt1 = TextStim(win, im_off, pos=(-0.5, 0.0))
+        stim_txt2 = TextStim(win, del_off, pos=(0.5, 0.0))
+
+    offer_trial_2.loc[idx, 'onset'] = -1
+    trial_clock.reset()
+    x = 0
+    click = 0
+
+    
+    while trial_clock.getTime() < 4:
+        if click == 0:
+            win.mouseVisible = True
+
+        rec1.draw()
+        rec2.draw()
+        stim_txt1.draw()
+        stim_txt2.draw()
+        win.flip()
+
+        if mouse.isPressedIn(rec1):
+            if x == 0:
+                rt = trial_clock.getTime()
+            x = 1
+            if n < 0.5 and click == 0:
+                resp = 'delayed'
+                click = 1
+            elif click == 0:
+                resp = 'immediate'
+                click = 1
+
+            win.mouseVisible = False
+            rec1.draw()
+            rec2.draw()
+            stim_txt1.draw()
+            stim_txt2.draw()
+            rec_select1.draw()
+            win.flip()
+
+        if mouse.isPressedIn(rec2):
+            if x == 0:
+                rt = trial_clock.getTime()
+            x = 1
+            if n < 0.5 and click == 0:
+                resp = 'immediate'
+                click = 1
+            elif click == 0:
+                resp = 'delayed'
+                click = 1
+
+            win.mouseVisible = False
+            rec1.draw()
+            rec2.draw()
+            stim_txt1.draw()
+            stim_txt2.draw()
+            rec_select2.draw()
+            win.flip()
+    else:
+        mouse.visible = False
+        fix_target.draw()
+        win.flip()
+        wait(1)
+
+    if offer_trial_2.loc[idx, 'onset'] == -1:
+        offer_trial_2.loc[idx, 'onset'] = clock.getTime()
+
+    resp_kb = kb.getKeys()
+    if resp_kb:
+        if 'esc' in resp_kb:
+            quit()
+
+    if x == 0:
+        resp = 'miss'
+        rt = 'miss'
+
+    print(resp)
+    offer_trial_2.loc[idx, 'rt'] = rt
+    offer_trial_2.loc[idx, 'resp'] = resp
+
+final_txt=TextStim(win, text="Thank you for participating in the experiment!", pos=(0,0), height=0.085)
+final_txt.draw()
+win.flip()
+wait(4)
+
+# save to one CSV
+all_trials = pd.concat([offer_trial, offer_trial_2])
+all_trials.to_csv(f"sub-{exp_info['participant_nr']}_results.csv", index=False)
+
+
+win.close()
+quit()
