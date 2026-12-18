@@ -14,11 +14,35 @@
 
 **How to Run the Experiment:**
 
+Please follow these instructions: 
+1. Make sure that you have the necessary programs on your computer (PsychoPy, Python, Google Colab)
+2. Download the stimuli csv file containing the list of images.
+3. Download & unzip the zip file of the images.
+4. Download the OffersA & OffersB csv files.
+      **Please note that the files (stimuli.csv, OffersA.csv, OffersB.csv, and unzipped images) must all be in the same location as the PsychoPy Project!!**
+6. Enter the code into your PsychoPy coder view.
+7. Run the code. The experiment will ask for a participant number and age.
+8. To exit the code at any time, press Esc. 
+9. Locate the generated sub-<ID>_results.csv
+
 **Data Dictionary:**
 
 **How to Run the Analysis:**
 
+1. Upload the output csv file into the analysis code.
+2. Run the code through all of the steps (includes replacing categorical variables, finding descriptive statistics, identifying missing data & outliers, saving the output as cleaned data).
+3. Locate the cleaned data csv, and read it back into the code. It will be saved under the name "cleaned_data".
+4. Run the new, cleaned data through the plotting codes that will create your outputs. 
+
 **Results:**
+<img width="1725" height="1381" alt="block_choices_proportion" src="https://github.com/user-attachments/assets/9bdd1cc0-fee5-422f-a2d6-082a55478718" />
+
+This bar chart shows a dramatic shift in choice behavior between the two blocks. In the first block (without the image cue), the participant mostly selected the delayed option. In the second block (with the image cue), the participant shifted towards choosing the immediate reward almost entirely. 
+
+<img width="1725" height="1381" alt="delay_discounting_choices" src="https://github.com/user-attachments/assets/716728f1-18a0-44e3-b4cd-e009f180c26d" />
+
+This scatter plot shows that immediate choices (shown in red) ten to cluster at slightly higher immediate values which is expected. A larger immediate reward makes waiting for a marginally bigger or even smaller award less appealing to a participant. There is pretty significant overlap, meaning that the participant selected the immediate reward for very high offers in the first block while they picked the immediate offer for much smaller rewards in the second block. 
+
 
 **References:** 
 
