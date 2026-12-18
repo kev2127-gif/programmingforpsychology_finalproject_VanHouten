@@ -27,6 +27,9 @@ Please follow these instructions:
 
 **Data Dictionary:**
 
+<img width="240" height="268" alt="image" src="https://github.com/user-attachments/assets/46c11080-e52b-4365-b4cd-d0dd7bc94fac" />
+
+
 **How to Run the Analysis:**
 
 1. Upload the output csv file into the analysis code.
