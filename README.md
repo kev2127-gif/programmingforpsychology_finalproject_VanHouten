@@ -16,9 +16,9 @@
 
 Please follow these instructions: 
 1. Make sure that you have the necessary programs on your computer (PsychoPy, Python, Google Colab)
-2. Download the stimuli csv file containing the list of images.
-3. Download & unzip the zip file of the images.
-4. Download the OffersA & OffersB csv files.
+2. Download the stimuli csv file containing the list of images. It can be found in "stimuli".
+3. Download & unzip the zip file of the images. It can be found in "stimuli".
+4. Download the OffersA & OffersB csv files found underneath "conditions".
       **Please note that the files (stimuli.csv, OffersA.csv, OffersB.csv, and unzipped images) must all be in the same location as the PsychoPy Project!!**
 6. Enter the code into your PsychoPy coder view.
 7. Run the code. The experiment will ask for a participant number and age.
